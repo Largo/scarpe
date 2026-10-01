@@ -26,6 +26,14 @@ PATH
   specs:
     scarpe-components (0.5.0)
 
+PATH
+  remote: vendor/webview_ruby
+  specs:
+    webview_ruby (0.1.2)
+      ffi
+      ffi-compiler
+      rake
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -42,6 +50,7 @@ GEM
     diff-lcs (1.6.2)
     erb (6.0.1)
     fastimage (2.2.7)
+    ffi (1.17.2)
     ffi (1.17.2-arm64-darwin)
     ffi (1.17.2-x86_64-darwin)
     ffi (1.17.2-x86_64-linux-gnu)
@@ -118,10 +127,6 @@ GEM
       unicode-emoji (~> 4.1)
     unicode-emoji (4.2.0)
     webrick (1.7.0)
-    webview_ruby (0.1.2)
-      ffi
-      ffi-compiler
-      rake
     yard (0.9.38)
 
 PLATFORMS
@@ -129,6 +134,7 @@ PLATFORMS
   arm64-darwin-22
   arm64-darwin-23
   arm64-darwin-25
+  x64-mingw-ucrt
   x86_64-darwin-19
   x86_64-darwin-20
   x86_64-darwin-22
@@ -147,6 +153,7 @@ DEPENDENCIES
   rubocop (~> 1.21)
   scarpe!
   scarpe-components!
+  webview_ruby!
   yard
 
 BUNDLED WITH
