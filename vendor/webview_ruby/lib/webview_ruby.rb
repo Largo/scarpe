@@ -7,7 +7,16 @@ require_relative "webview_ruby/version"
 
 module WebviewRuby
   extend FFI::Library
-  ffi_lib FFI::Compiler::Loader.find('webview-ext')
+
+  def self.library_path
+    FFI::Compiler::Loader.find('webview-ext', __dir__)
+  rescue LoadError
+    require_relative "webview_ruby/build"
+    Build.run
+    FFI::Compiler::Loader.find('webview-ext', __dir__)
+  end
+
+  ffi_lib library_path
   attach_function :webview_create, [:int, :pointer], :pointer
   attach_function :webview_run, [:pointer], :void
   attach_function :webview_terminate, [:pointer], :void

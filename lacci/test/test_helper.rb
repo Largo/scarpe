@@ -50,16 +50,16 @@ class NienteTest < Minitest::Test
       #["scarpe_log_config.json", JSON.dump(log_config_for_test)],
       [["shoes_spec_code", ".rb"], app_test_code],
     ]) do |shoes_spec_path,_|
-      system(
-        "LOCALAPPDATA=\"#{Dir.tmpdir}\" " +
-        "NIENTE_LOG_LEVEL=#{log_level} " +
-        "SHOES_SPEC_TEST=\"#{shoes_spec_path}\" " +
-        "SCARPE_DISPLAY_SERVICE=\"#{display_service}\" " +
-        "SHOES_MINITEST_EXPORT_FILE=#{sspec_file} " +
-        "SHOES_MINITEST_CLASS_NAME=\"#{class_name}\" " +
-        "SHOES_MINITEST_METHOD_NAME=\"#{method_name}\" " +
-        "ruby #{SCARPE_EXE} --dev #{test_app_location}"
-      )
+      env = {
+        "LOCALAPPDATA" => Dir.tmpdir,
+        "NIENTE_LOG_LEVEL" => log_level,
+        "SHOES_SPEC_TEST" => shoes_spec_path,
+        "SCARPE_DISPLAY_SERVICE" => display_service,
+        "SHOES_MINITEST_EXPORT_FILE" => sspec_file,
+        "SHOES_MINITEST_CLASS_NAME" => class_name.to_s,
+        "SHOES_MINITEST_METHOD_NAME" => method_name.to_s,
+      }
+      system(env, RbConfig.ruby, SCARPE_EXE, "--dev", test_app_location)
     end
 
     if expect_process_fail

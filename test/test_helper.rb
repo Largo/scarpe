@@ -61,18 +61,18 @@ class ShoesSpecLoggedTest < Minitest::Test
     ]) do |scarpe_log_config, test_output|
       # Start the application using the exe/scarpe utility
       # For unit testing always supply --debug so we get the most logging
-      cmd = \
-        "SCARPE_DISPLAY_SERVICE=#{display_service} " +
-        "SCARPE_HTML_RENDERER=#{html_renderer} " +
-        "SCARPE_LOG_CONFIG=\"#{scarpe_log_config}\" " +
-        "SCARPE_SSPEC_TIMEOUT=\"#{timeout}\" " +
-        "#{wait_after_test ? "SCARPE_SSPEC_TIMEOUT_WAIT_AFTER_TEST=Y" : ""} " +
-        "SHOES_MINITEST_EXPORT_FILE=\"#{test_output}\" " +
-        "SHOES_MINITEST_CLASS_NAME=\"#{test_class_name}\" " +
-        "SHOES_MINITEST_METHOD_NAME=\"#{test_method_name}\" " +
-        "LOCALAPPDATA=\"#{Dir.tmpdir}\"" +
-        "ruby #{SCARPE_EXE} --debug --dev #{filename}"
-      process_result = system(cmd)
+      env = {
+        "SCARPE_DISPLAY_SERVICE" => display_service,
+        "SCARPE_HTML_RENDERER" => html_renderer,
+        "SCARPE_LOG_CONFIG" => scarpe_log_config,
+        "SCARPE_SSPEC_TIMEOUT" => timeout.to_s,
+        "SHOES_MINITEST_EXPORT_FILE" => test_output,
+        "SHOES_MINITEST_CLASS_NAME" => test_class_name,
+        "SHOES_MINITEST_METHOD_NAME" => test_method_name,
+        "LOCALAPPDATA" => Dir.tmpdir,
+      }
+      env["SCARPE_SSPEC_TIMEOUT_WAIT_AFTER_TEST"] = "Y" if wait_after_test
+      process_result = system(env, RbConfig.ruby, SCARPE_EXE, "--debug", "--dev", filename)
 
       if process_result != process_success
         if process_success
@@ -129,15 +129,16 @@ class ShoesSpecLoggedTest < Minitest::Test
     ]) do |scarpe_log_config, app_test_path|
       # Start the application using the exe/scarpe utility
       # For unit testing always supply --debug so we get the most logging
-      system(
-        "SCARPE_DISPLAY_SERVICE=#{display_service} " +
-        "SCARPE_LOG_CONFIG=\"#{scarpe_log_config}\" " +
-        "SHOES_SPEC_TEST=\"#{app_test_path}\" " +
-        "SHOES_MINITEST_EXPORT_FILE=\"#{test_output}\" " +
-        "SHOES_MINITEST_CLASS_NAME=\"#{test_class_name}\" " +
-        "SHOES_MINITEST_METHOD_NAME=\"#{test_method_name}\" " +
-        "LOCALAPPDATA=\"#{Dir.tmpdir}\"" +
-        "ruby #{SCARPE_EXE} --debug --dev #{test_app_location}")
+      env = {
+        "SCARPE_DISPLAY_SERVICE" => display_service,
+        "SCARPE_LOG_CONFIG" => scarpe_log_config,
+        "SHOES_SPEC_TEST" => app_test_path,
+        "SHOES_MINITEST_EXPORT_FILE" => test_output,
+        "SHOES_MINITEST_CLASS_NAME" => test_class_name,
+        "SHOES_MINITEST_METHOD_NAME" => test_method_name,
+        "LOCALAPPDATA" => Dir.tmpdir,
+      }
+      system(env, RbConfig.ruby, SCARPE_EXE, "--debug", "--dev", test_app_location)
     end
 
     # TODO: this should *require* the process to fail, not allow it.

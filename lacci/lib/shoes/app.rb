@@ -473,6 +473,9 @@ class Shoes::App < Shoes::Drawable
       `pbpaste 2>/dev/null`.to_s
     elsif RUBY_PLATFORM =~ /linux/
       `xclip -selection clipboard -o 2>/dev/null`.to_s
+    elsif RUBY_PLATFORM =~ /mingw|mswin/
+      script = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Clipboard -Raw"
+      IO.popen(["powershell", "-NoProfile", "-Command", script], &:read).to_s.force_encoding(Encoding::UTF_8)
     else
       ""
     end
@@ -486,6 +489,11 @@ class Shoes::App < Shoes::Drawable
       IO.popen("pbcopy", "w") { |p| p.write(text.to_s) }
     elsif RUBY_PLATFORM =~ /linux/
       IO.popen("xclip -selection clipboard", "w") { |p| p.write(text.to_s) }
+    elsif RUBY_PLATFORM =~ /mingw|mswin/
+      # Pass the text through the environment: Windows keeps it as UTF-16,
+      # where a pipe into PowerShell would go through the console code page.
+      env = { "SHOES_CLIPBOARD_TEXT" => text.to_s }
+      system(env, "powershell", "-NoProfile", "-Command", "Set-Clipboard -Value $env:SHOES_CLIPBOARD_TEXT")
     end
     text
   rescue

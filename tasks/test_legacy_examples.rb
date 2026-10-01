@@ -57,16 +57,26 @@ files.each do |file|
     next
   end
 
-  # Run with Niente — use timeout command and capture stderr to a temp file
+  # Run with Niente, killing it after TIMEOUT_SECONDS, and capture stderr to a temp file
   err_file = File.join(Dir.tmpdir, "scarpe_test_#{$$}.err")
-  env_str = "SCARPE_DISPLAY_SERVICE=niente NIENTE_LOG_LEVEL=error LOCALAPPDATA=#{Dir.tmpdir}"
-  cmd = "cd #{PROJECT_DIR} && #{env_str} timeout #{TIMEOUT_SECONDS} ruby #{SCARPE_EXE} --dev #{file} 2>#{err_file} >/dev/null"
-
-  system(cmd)
+  env = { "SCARPE_DISPLAY_SERVICE" => "niente", "NIENTE_LOG_LEVEL" => "error", "LOCALAPPDATA" => Dir.tmpdir }
+  pid = Process.spawn(env, RbConfig.ruby, SCARPE_EXE, "--dev", file,
+    chdir: PROJECT_DIR, out: File::NULL, err: err_file)
+  timed_out = false
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + TIMEOUT_SECONDS
+  until Process.wait(pid, Process::WNOHANG)
+    if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+      timed_out = true
+      Process.kill("KILL", pid) rescue nil
+      Process.wait(pid)
+      break
+    end
+    sleep 0.05
+  end
   exit_code = $?.exitstatus
 
-  if exit_code == 124 || exit_code == 0
-    # 124 = timeout (app ran fine, just didn't exit) or 0 = clean exit
+  if timed_out || exit_code == 0
+    # Timed out (app ran fine, just didn't exit) or clean exit
     pass << relative
     $stdout.write "\e[32m.\e[0m"
     $stdout.flush

@@ -1,3 +1,27 @@
+# webview_ruby, as vendored by Scarpe
+
+This is [webview_ruby](https://github.com/Maaarcocr/webview_ruby) 0.1.2 as published on
+rubygems.org, with two changes:
+
+- **Windows support.** The published gem cannot be built on Windows: its `ext/webview/webview.h`
+  reaches EdgeHTML through C++/WinRT, which MinGW cannot compile. On Windows, `ext/Rakefile`
+  builds `ext/webview-win/` instead: the single-header
+  [webview 0.12.0](https://github.com/webview/webview/tree/0.12.0) (`core/include/webview/webview.h`,
+  unmodified, MIT), which drives Edge through WebView2. Its built-in loader means no
+  `WebView2Loader.dll` is needed, and the C++ runtime is linked statically, so `webview-ext.dll`
+  depends only on system DLLs. The WebView2 SDK header is downloaded from NuGet at build time
+  (pinned to 1.0.1150.38, the version webview 0.12.0 tests against); set `WEBVIEW2_INCLUDE` to a
+  directory holding `WebView2.h` to build offline. At run time the WebView2 Runtime is needed; it
+  ships with Windows 11 and is on most Windows 10 systems.
+- **Built on first use.** Bundler does not compile the native extensions of `path:` gems, so
+  `require "webview_ruby"` compiles `ext/` the first time if the library is missing
+  (`lib/webview_ruby/build.rb`). To build ahead of time: `cd vendor/webview_ruby/ext && rake`.
+
+The macOS and Linux builds compile exactly the same sources with the same flags as the
+published gem. The Ruby API is unchanged on every platform.
+
+---
+
 # WebviewRuby
 
 WebViewRuby is a library that provide bindings for [webview/webview](https://github.com/webview/webview) a tiny tiny cross-platform webview library to build modern cross-platform GUIs. Webview uses Cocoa/WebKit on macOS, gtk-webkit2 on Linux and Edge on Windows 10.

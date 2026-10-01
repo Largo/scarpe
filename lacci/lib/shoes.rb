@@ -276,7 +276,8 @@ class Shoes
       when /linux/
         system('xdg-open', manual_url)
       when /mingw|mswin/
-        system('start', manual_url)
+        # start is a cmd.exe builtin, not a program; the empty string is its window title.
+        system('cmd', '/c', 'start', '', manual_url)
       else
         # Fallback: show an alert with the URL
         if Shoes.APPS.first
