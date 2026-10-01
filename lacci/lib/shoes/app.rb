@@ -474,7 +474,8 @@ class Shoes::App < Shoes::Drawable
     elsif RUBY_PLATFORM =~ /linux/
       `xclip -selection clipboard -o 2>/dev/null`.to_s
     elsif RUBY_PLATFORM =~ /mingw|mswin/
-      script = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Clipboard -Raw"
+      # Write rather than print the text, so PowerShell adds no newline of its own.
+      script = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; [Console]::Out.Write((Get-Clipboard -Raw))"
       IO.popen(["powershell", "-NoProfile", "-Command", script], &:read).to_s.force_encoding(Encoding::UTF_8)
     else
       ""
